@@ -118,6 +118,7 @@ license to redistribute them.
 
 ```sh
 tools/build-thingino-onvif.sh https://github.com/themactep/thingino-onvif@master build/
+python3 onvifcheck.py --fetch-schemas      # first: the namespace below has no network
 export ONVIF_USER=hosttest ONVIF_PASS=$(openssl rand -hex 8)
 unshare -rmnu python3 tools/onvif_host.py --tree build/ --ns --ptz --port 8080 \
     --run python3 onvifcheck.py 192.0.2.1 --port 8080 --no-cam --mac 00:00:5e:00:53:01 \
@@ -142,7 +143,7 @@ unshare -rmnu python3 tools/onvif_host.py --tree build/ --ns --ptz --port 8080 \
 | File | What it is |
 |---|---|
 | `crosscheck/` | onvifcheck against two independent clients: `run.sh url URL\|host TREE OUT ONVIFCHECK_OUT` runs `agsh-check.js` ([agsh/onvif](https://github.com/agsh/onvif) 1.1.1: about 35 reads, with WS-Security and then HTTP Digest alone, one pull point) and [onvif-go](https://github.com/0x524a/onvif-go)'s `onvif-diagnostics` (1.3.0) against one server, then `compare.py` lines their answers up with onvifcheck's own calls, operation by operation. A disagreement is a bug in one of the three |
-| `tools/compare-runs.py` | Compares two runs' `results.json` test by test, worse and better, as text and Markdown; exits 1 when a test got worse. For CI: hold a change to "no test worse than its base" while the base itself still fails tests |
+| `tools/compare-runs.py` | Compares two runs' `results.json` test by test, worse and better, as text and Markdown: a test's status, and at the same status its schema errors and zeep skips (a new one is worse), so a regression inside a test that already warns is still seen; exits 1 when a test got worse. For CI: hold a change to "no test worse than its base" while the base itself still fails tests |
 | `tools/relaylog.py` | A logging TCP relay for RTSP and ONVIF (HTTP): point a client (an NVR, a VMS) at it, and each message both ways is written to a log; Basic credentials are redacted to the user name. Standard library only |
 | `tools/wsd-pidfile-race.py` | Reproduces thingino-onvif's discovery daemon pid-file race under BusyBox `start-stop-daemon -b -m` on the host |
 
